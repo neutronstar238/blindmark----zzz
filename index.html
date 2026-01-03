@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隐形水印工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 28px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f0f0f0;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f0f0f0;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-label {
+            flex: 1;
+            padding: 12px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        .file-label:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .file-name {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .result-text {
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            word-wrap: break-word;
+            font-family: monospace;
+        }
+
+        .result-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fff0f0;
+            border-left-color: #e74c3c;
+        }
+
+        .success-msg {
+            text-align: center;
+            padding: 15px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success-msg.show {
+            display: block;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .download-link:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 隐形水印工具</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">文字水印</button>
+            <button class="tab" onclick="switchTab(1)">图片水印</button>
+            <button class="tab" onclick="switchTab(2)">解密</button>
+        </div>
+
+        <!-- 文字水印标签 -->
+        <div class="tab-content active" id="tab-text">
+            <form id="form-text" onsubmit="submitText(event)">
+                <div class="form-group">
+                    <label>🔤 输入水印文字</label>
+                    <textarea id="text-input" placeholder="请输入要嵌入的水印文字..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>📷 上传原始图片</label>
+                    <div class="file-upload">
+                        <label for="text-image" class="file-label">
+                            <span class="file-name" id="text-image-name">点击选择图片</span>
+                        </label>
+                    </div>
+                    <input type="file" id="text-image" accept="image/*" onchange="updateFileName('text-image', 'text-image-name')" required>
+                </div>
+                <button type="submit" class="btn">嵌入水印</button>
+            </form>
+            <div class="loading" id="loading-text">
+                <div class="spinner"></div>
+                <p>正在处理，请稍候...</p>
+            </div>
+            <div class="success-msg" id="success-text"></div>
+        </div>
+
+        <!-- 图片水印标签 -->
+        <div class="tab-content" id="tab-image">
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+                <strong>⚠️ 重要提示：</strong>
+                <ul style="margin: 10px 0 0 20px; color: #856404;">
+                    <li>图片水印功能<strong>仅支持黑白水印</strong>，解密后会丢失颜色信息</li>
+                    <li>建议原图尺寸至少 <strong>800×800 像素</strong>，否则水印质量会很差</li>
+                    <li>如需保留颜色或原图较小，建议使用<strong>文字水印</strong>功能</li>
+                </ul>
+            </div>
+            <form id="form-image" onsubmit="submitImage(event)">
+                <div class="form-group">
+                    <label>🖼️ 上传水印图片</label>
+                    <div class="file-upload">
+                        <label for="watermark-image" class="file-label">
+                            <span class="file-name" id="watermark-image-name">点击选择水印图片</span>
+                        </label>
+                    </div>
+                    <input type="file" id="watermark-image" accept="image/*" onchange="updateFileName('watermark-image', 'watermark-image-name')" required>
+                </div>
+                <div class="form-group">
+                    <label>📷 上传原始图片</label>
+                    <div class="file-upload">
+                        <label for="original-image" class="file-label">
+                            <span class="file-name" id="original-image-name">点击选择原始图片</span>
+                        </label>
+                    </div>
+                    <input type="file" id="original-image" accept="image/*" onchange="updateFileName('original-image', 'original-image-name')" required>
+                </div>
+                <button type="submit" class="btn">嵌入水印</button>
+            </form>
+            <div class="loading" id="loading-image">
+                <div class="spinner"></div>
+                <p>正在处理，请稍候...</p>
+            </div>
+            <div class="success-msg" id="success-image"></div>
+        </div>
+
+        <!-- 解密标签 -->
+        <div class="tab-content" id="tab-decrypt">
+            <form id="form-decrypt" onsubmit="submitDecrypt(event)">
+                <div class="form-group">
+                    <label>🔍 上传要解密的图片</label>
+                    <div class="file-upload">
+                        <label for="decrypt-image" class="file-label">
+                            <span class="file-name" id="decrypt-image-name">点击选择图片</span>
+                        </label>
+                    </div>
+                    <input type="file" id="decrypt-image" accept="image/*" onchange="updateFileName('decrypt-image', 'decrypt-image-name')" required>
+                </div>
+                <button type="submit" class="btn">解密水印</button>
+            </form>
+            <div class="loading" id="loading-decrypt">
+                <div class="spinner"></div>
+                <p>正在解密，请稍候...</p>
+            </div>
+            <div class="result" id="result-decrypt">
+                <h3>解密结果：</h3>
+                <div class="result-text" id="decrypt-content"></div>
+                <img class="result-image" id="decrypt-image-result" style="display:none;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(index) {
+            // 移除所有active类
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // 添加active类到选中的标签
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+        }
+
+        function updateFileName(inputId, spanId) {
+            const input = document.getElementById(inputId);
+            const span = document.getElementById(spanId);
+            if (input.files.length > 0) {
+                span.textContent = input.files[0].name;
+            }
+        }
+
+        async function submitText(event) {
+            event.preventDefault();
+            
+            const loading = document.getElementById('loading-text');
+            const success = document.getElementById('success-text');
+            const text = document.getElementById('text-input').value;
+            const image = document.getElementById('text-image').files[0];
+            
+            const formData = new FormData();
+            formData.append('text', text);
+            formData.append('image', image);
+            
+            loading.classList.add('show');
+            success.classList.remove('show');
+            
+            try {
+                const response = await fetch('http://localhost:5000/embed/text', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                loading.classList.remove('show');
+                
+                if (result.success) {
+                    success.innerHTML = `✅ 水印嵌入成功！<br><a href="http://localhost:5000${result.output_path}" class="download-link" download>下载图片</a><br><small>水印长度: ${result.wm_length}</small>`;
+                    success.classList.add('show');
+                } else {
+                    alert('错误: ' + result.error);
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alert('请求失败: ' + error.message);
+            }
+        }
+
+        async function submitImage(event) {
+            event.preventDefault();
+            
+            const loading = document.getElementById('loading-image');
+            const success = document.getElementById('success-image');
+            const watermark = document.getElementById('watermark-image').files[0];
+            const original = document.getElementById('original-image').files[0];
+            
+            const formData = new FormData();
+            formData.append('watermark', watermark);
+            formData.append('original', original);
+            
+            loading.classList.add('show');
+            success.classList.remove('show');
+            
+            try {
+                const response = await fetch('http://localhost:5000/embed/image', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                loading.classList.remove('show');
+                
+                if (result.success) {
+                    success.innerHTML = `✅ 水印嵌入成功！<br><a href="http://localhost:5000${result.output_path}" class="download-link" download>下载图片</a><br><small>水印尺寸: ${result.wm_shape}</small>`;
+                    success.classList.add('show');
+                } else {
+                    alert('错误: ' + result.error);
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alert('请求失败: ' + error.message);
+            }
+        }
+
+        async function submitDecrypt(event) {
+            event.preventDefault();
+            
+            const loading = document.getElementById('loading-decrypt');
+            const result = document.getElementById('result-decrypt');
+            const content = document.getElementById('decrypt-content');
+            const imageResult = document.getElementById('decrypt-image-result');
+            const image = document.getElementById('decrypt-image').files[0];
+            
+            const formData = new FormData();
+            formData.append('image', image);
+            
+            loading.classList.add('show');
+            result.classList.remove('show');
+            
+            try {
+                const response = await fetch('http://localhost:5000/extract', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                loading.classList.remove('show');
+                
+                if (data.success) {
+                    result.classList.add('show');
+                    
+                    if (data.type === 'text') {
+                        content.textContent = data.content;
+                        content.style.display = 'block';
+                        imageResult.style.display = 'none';
+                    } else if (data.type === 'image') {
+                        content.textContent = '解密出图片水印';
+                        imageResult.src = 'http://localhost:5000' + data.image_path;
+                        imageResult.style.display = 'block';
+                    }
+                } else {
+                    result.classList.add('show', 'error');
+                    content.textContent = '解密失败: ' + data.error;
+                    content.style.display = 'block';
+                    imageResult.style.display = 'none';
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                alert('请求失败: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

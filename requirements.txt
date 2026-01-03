@@ -1,0 +1,4 @@
+Flask==2.3.0
+flask-cors==4.0.0
+blind-watermark==0.4.3
+Pillow==10.0.0

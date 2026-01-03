@@ -1,0 +1,37 @@
+{
+  "embedded_image_ae0657d6-79fa-4de0-994b-33833de42e97.png": {
+    "type": "image",
+    "wm_shape": [
+      51,
+      51
+    ]
+  },
+  "embedded_image_80a9179d-cd19-466a-8c1d-f3aac704d011.png": {
+    "type": "image",
+    "wm_shape": [
+      51,
+      51
+    ]
+  },
+  "embedded_image_fbd1f230-723a-4fcd-b3f9-8a0a01b66f59.png": {
+    "type": "image",
+    "wm_shape": [
+      128,
+      128
+    ]
+  },
+  "embedded_image_601c8256-3e41-4008-bc8f-f05bf5f20f4a.png": {
+    "type": "image",
+    "wm_shape": [
+      48,
+      48
+    ]
+  },
+  "embedded_image_b851f1fe-c9a7-43de-bd4e-0c7e3a9ac0da.png": {
+    "type": "image",
+    "wm_shape": [
+      128,
+      128
+    ]
+  }
+}
